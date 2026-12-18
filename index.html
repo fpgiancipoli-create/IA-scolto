@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IA-scolto</title>
+<meta name="claude:search" content="Chatbot scolastico su bullismo e cyberbullismo che risponde solo con domande e risposte scritte dagli studenti. Si scrive una domanda in una chat e il chatbot mostra la risposta più simile del dataset, oppure invita a rivolgersi a un adulto. Interfaccia a fumetti con fascia gialla e spiegazione di come funziona. Simile a un FAQ bot o assistente virtuale della scuola.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10131c);--ink:light-dark(#141a2b,#eef0f6);--soft:light-dark(#555d70,#a9b0c2);--sun:light-dark(#ffd23f,#2b2408);--sunink:light-dark(#141a2b,#ffe07a);--blue:light-dark(#1f4fff,#6b8bff);--card:light-dark(#f3f4f8,#181c28);--line:light-dark(#dfe2ea,#2b3142);--warn:light-dark(#ffe3e3,#3b1a1e);--warnink:light-dark(#7a1018,#ffccd0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2{line-height:1.05;margin:0;font-weight:700}
+button,input{font:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--sun);color:var(--sunink);padding:clamp(20px,3vw,36px) max(5vw,16px)}
+header .in{max-width:1240px;margin:auto;display:flex;gap:24px;align-items:center;justify-content:space-between}
+header h1{font-size:clamp(36px,5vw,52px)}
+header p{margin:10px 0 0;max-width:58ch;font-size:17px}
+header svg{width:clamp(84px,12vw,132px);height:auto;flex:none}
+@media(max-width:520px){header svg{display:none}}
+</style>
+<header>
+  <div class="in">
+    <div>
+      <h1>IA-scolto</h1>
+      <p>Il chatbot della scuola su bullismo e cyberbullismo. Risponde soltanto con le risposte scritte dagli studenti: non inventa nulla.</p>
+    </div>
+    <svg viewBox="0 0 140 110" aria-hidden="true">
+      <path d="M8 14a12 12 0 0 1 12-12h70a12 12 0 0 1 12 12v40a12 12 0 0 1-12 12H40l-18 16 3-16h-5A12 12 0 0 1 8 54z" fill="currentColor"/>
+      <path d="M50 44a12 12 0 0 1 12-12h58a12 12 0 0 1 12 12v36a12 12 0 0 1-12 12h-4l3 15-17-15H62a12 12 0 0 1-12-12z" fill="#fff" stroke="currentColor" stroke-width="3"/>
+      <circle cx="74" cy="62" r="5" fill="#1f4fff"/><circle cx="91" cy="62" r="5" fill="#1f4fff"/><circle cx="108" cy="62" r="5" fill="#1f4fff"/>
+    </svg>
+  </div>
+</header>
+
+<style>
+main{max-width:1240px;margin:auto;padding:24px max(5vw,16px) 48px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+#chat{background:var(--card);border-radius:22px;display:flex;flex-direction:column;height:min(74vh,740px);min-height:480px;overflow:hidden}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 12px 8px 20px;border-bottom:1px solid var(--line)}
+.bar strong{font-weight:500}
+.ghost{background:none;border:0;color:var(--blue);cursor:pointer;min-height:44px;padding:0 10px;border-radius:10px;font-weight:500}
+#log{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:12px}
+.m{max-width:86%;padding:12px 16px;border-radius:18px;white-space:pre-line;overflow-wrap:anywhere}
+.bot{align-self:flex-start;background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:6px}
+.me{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:6px}
+.alarm{background:var(--warn);color:var(--warnink);border-color:transparent;font-weight:500}
+.src{display:block;margin-top:8px;font-size:13px;color:var(--soft);white-space:normal}
+.dots{display:inline-flex;gap:5px}.dots i{width:7px;height:7px;border-radius:50%;background:var(--soft);animation:b 1s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,60%,100%{opacity:.3}30%{opacity:1}}
+#f{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line);background:var(--card)}
+#msg{flex:1;font-size:16px;padding:12px 18px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px}
+.send{background:var(--blue);color:#fff;border:0;border-radius:999px;padding:0 22px;min-height:48px;font-weight:500;cursor:pointer}
+</style>
+<main>
+  <section id="chat" aria-label="Chat con IA-scolto">
+    <div class="bar"><strong>Chat</strong><button class="ghost" id="reset" type="button">Ricomincia</button></div>
+    <div id="log" aria-live="polite"></div>
+    <form id="f" autocomplete="off">
+      <input id="msg" name="msg" type="text" placeholder="Scrivi la tua domanda…" aria-label="La tua domanda" maxlength="300">
+      <button class="send" type="submit">Invia</button>
+    </form>
+  </section>
+
+<style>
+aside{display:grid;gap:28px}
+aside h2{font-size:22px;margin-bottom:10px}
+aside p{margin:0}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.steps li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:start}
+.steps b{width:36px;height:36px;border-radius:50%;background:var(--sun);color:var(--sunink);display:grid;place-items:center;font-weight:700}
+</style>
+  <aside>
+    <section>
+      <h2>Come funziona</h2>
+      <ol class="steps">
+        <li><b>1</b><span>Scrivi una domanda con parole tue.</span></li>
+        <li><b>2</b><span>IA-scolto la confronta con le domande scritte dagli studenti e cerca quella più simile.</span></li>
+        <li><b>3</b><span>Se la trova, mostra la risposta degli studenti così com'è. Se non la trova, ti indica a chi rivolgerti.</span></li>
+      </ol>
+    </section>
+    <section>
+      <h2>La tua privacy</h2>
+      <p>Quello che scrivi resta sul tuo dispositivo e non viene inviato a nessuno. IA-scolto non usa un'intelligenza artificiale generativa: sceglie solo tra le risposte già scritte.</p>
+    </section>
+  </aside>
+</main>
+
+<script type="application/json" id="dati">
+[
+{"n":1,"q":"Se racconto ai prof quello che ho visto, sono una spia?","a":"No. C'è una grande differenza tra “fare la spia” per mettere qualcuno nei guai per una sciocchezza e “segnalare” per proteggere qualcuno che sta soffrendo. Segnalare è un atto di coraggio e di civiltà."},
+{"n":2,"q":"Un mio amico è vittima di bullismo ma mi ha chiesto di non dire nulla. Che faccio?","a":"È una situazione difficile, ma a volte per aiutare un amico bisogna rompere una promessa. Spiegagli che sei preoccupato per lui e offriti di accompagnarlo insieme da un adulto di fiducia."},
+{"n":3,"q":"Con chi posso parlare a scuola se non voglio andare dal preside?","a":"Puoi parlare con qualsiasi insegnante con cui hai un buon rapporto, con il referente per il bullismo della scuola o con lo psicologo della scuola."},
+{"n":4,"q":"Come capisco se quello che mi succede è bullismo o solo uno scherzo tra amici?","a":"La differenza sta nell'intenzione e nella frequenza. Lo scherzo è divertente per tutti. Il bullismo è un comportamento ripetuto che vuole ferire, umiliare o isolare qualcuno che ha difficoltà a difendersi. Se non ti diverti e succede spesso, è bullismo."},
+{"n":5,"q":"Se qualcuno crea un profilo falso con le mie foto per prendermi in giro, è bullismo?","a":"Sì, questo si chiama sostituzione di persona ed è una forma grave di cyberbullismo. È un comportamento punibile legalmente e va segnalato immediatamente alla piattaforma e alla scuola."},
+{"n":6,"q":"Esiste il bullismo anche se non mi picchiano?","a":"Assolutamente sì. Esiste il bullismo verbale (insulti, minacce) e il bullismo relazionale (escludere qualcuno dal gruppo o diffondere calunnie). Le ferite psicologiche possono essere dolorose quanto quelle fisiche."},
+{"n":7,"q":"Cos'è il “body shaming”?","a":"È una forma di bullismo che consiste nel deridere o insultare qualcuno per il suo aspetto fisico (peso, altezza, tratti del viso)."},
+{"n":8,"q":"Perché mi sento in colpa anche se sono io la vittima?","a":"È una reazione comune chiamata “autocolpevolizzazione”. Il bullo cerca di farti credere che te lo meriti per manipolarti, ma ricorda: la colpa è sempre di chi lo compie, mai di chi lo subisce."},
+{"n":9,"q":"È normale che io non voglia più venire a scuola?","a":"Sì, l'evitamento è una risposta naturale alla paura. Tuttavia, restare a casa non risolve il problema a lungo termine. Parlarne con un prof di cui ti fidi può aiutarti a rendere la scuola di nuovo un posto sicuro."},
+{"n":10,"q":"Cosa devo fare se un bullo mi sfida faccia a faccia?","a":"Mantieni la calma e usa un tono di voce fermo. Evita di reagire con la violenza (che peggiorerebbe la tua situazione). Se senti di essere in pericolo, allontanati subito e cerca un luogo affollato o un adulto."},
+{"n":11,"q":"Come posso smettere di sentirmi “inferiore” ai bulli?","a":"I bulli spesso attaccano gli altri per nascondere le proprie insicurezze. La tua autostima non dipende dal loro giudizio. Cerca di circondarti di persone che ti apprezzano per chi sei veramente."},
+{"n":12,"q":"Ho visto un mio compagno venire umiliato in bagno. Cosa devo fare?","a":"Non ridere e non filmare. Se te la senti, intervieni dicendo che non è divertente. Se hai paura, vai subito a chiamare un insegnante o un collaboratore scolastico. Il tuo silenzio aiuta il bullo."},
+{"n":13,"q":"Cosa succede se segnalo qualcuno? Verrò punito anche io?","a":"No. La segnalazione serve a proteggerti. La scuola attiverà dei protocolli per gestire la situazione con discrezione, cercando di risolvere il conflitto e garantendo la tua sicurezza."},
+{"n":14,"q":"Esistono app o numeri di telefono esterni alla scuola?","a":"Sì. In Italia puoi usare l'app YouPol della Polizia di Stato per segnalazioni anonime, oppure chiamare il numero 114 (Emergenza Infanzia) per parlare con degli esperti."},
+{"n":15,"q":"Cosa rischia legalmente un bullo che ha 15 anni?","a":"A 15 anni si è penalmente imputabili. Un bullo può andare incontro a denunce per lesioni, minacce, diffamazione o stalking. Nei casi di cyberbullismo, il Questore può emettere un provvedimento di “ammonimento”."},
+{"n":16,"q":"La scuola può sospendere un bullo per cose fatte su WhatsApp fuori dall'orario scolastico?","a":"Sì. Se i comportamenti online hanno ripercussioni sul clima scolastico o coinvolgono studenti della stessa scuola, l'istituto ha il potere (e il dovere) di disciplinarli con sanzioni disciplinari."},
+{"n":17,"q":"Cos'è il Referente per il bullismo?","a":"È un professore specificamente formato per riconoscere e gestire questi casi. È la figura chiave a cui rivolgersi per avere un aiuto tecnico e immediato senza che la cosa diventi subito un “caso pubblico”."},
+{"n":18,"q":"Posso chiedere di cambiare classe se il bullismo non smette?","a":"Sì, è una possibilità che la scuola valuta insieme alla famiglia se tutte le altre soluzioni falliscono. L'obiettivo principale è sempre garantirti un ambiente di studio sereno."},
+{"n":19,"q":"Se vedo qualcuno che viene preso in giro e non faccio nulla, sono un bullo anche io?","a":"Non sei un bullo, ma sei uno spettatore passivo. Il silenzio spesso alimenta il bullo, facendolo sentire potente. Cercare di aiutare (anche solo segnalando il fatto a un adulto) può fare un'enorme differenza."},
+{"n":20,"q":"Un mio amico viene bullizzato, ma ho paura di essere preso di mira se lo difendo. Cosa faccio?","a":"Non devi necessariamente affrontare i bulli faccia a faccia. Puoi stare vicino al tuo amico in altri momenti per non farlo sentire solo o segnalare la situazione in modo anonimo a un professore."},
+{"n":21,"q":"Chi è il bullo?","a":"I bulli sono bambini o adolescenti che mettono in atto comportamenti aggressivi, intenzionali e ripetuti nel tempo, fisici o psicologici, per dominare e intimidire una vittima percepita come più debole. Spesso spinti da insicurezze o bisogno di potere, i bulli possono essere impulsivi o manipolatori, agendo per isolare ed escludere socialmente il coetaneo."},
+{"n":22,"q":"Che cos'è il bullismo?","a":"Il bullismo è un comportamento aggressivo, intenzionale e ripetuto nel tempo, messo in atto da uno o più individui (bulli) contro una vittima percepita come più debole. Si basa su uno squilibrio di potere e include forme fisiche, verbali e psicologiche."},
+{"n":23,"q":"Quali sono le principali caratteristiche del bullismo?","a":"Le principali caratteristiche sono:\n• Intenzionalità: volontà di arrecare danno.\n• Ripetitività: azioni reiterate nel tempo.\n• Squilibrio di potere: la vittima non riesce a difendersi."},
+{"n":24,"q":"Quali sono i tipi di bullismo?","a":"Ci sono diverse tipologie di bullismo.\n• Fisico: spintoni, calci, pugni, danneggiamento di oggetti.\n• Verbale: insulti, minacce, prese in giro, calunnie.\n• Relazionale/indiretto: esclusione dal gruppo, isolamento, diffusione di pettegolezzi.\n• Cyberbullismo: molestie online, messaggi offensivi e diffusione di immagini via social o web."},
+{"n":25,"q":"Cos'è il cyberbullismo?","a":"Il cyberbullismo è una forma di molestia, intimidazione o aggressione intenzionale e ripetuta, perpetrata attraverso strumenti digitali (social, chat, email, giochi online) contro minorenni. Differisce dal bullismo tradizionale per l'anonimato del bullo, la diffusione virale dei contenuti e la pervasività, potendo colpire la vittima 24 ore su 24, ovunque."},
+{"n":26,"q":"Quali sono le azioni tipiche del cyberbullismo?","a":"Sono l'invio di messaggi offensivi, diffusione di pettegolezzi online, creazione di pagine derisorie, furto d'identità, esclusione deliberata dai gruppi."},
+{"n":27,"q":"Quali sono le caratteristiche del cyberbullismo?","a":"L'aggressore spesso si sente protetto dall'anonimato o dalla distanza fisica, riducendo l'empatia verso la vittima."},
+{"n":28,"q":"Quali sono le conseguenze del cyberbullismo?","a":"Le vittime possono subire gravi danni psicologici, inclusi ansia, depressione, isolamento, calo dell'autostima e, in casi estremi, istigazione al suicidio o autolesionismo."},
+{"n":29,"q":"Che cosa posso fare se mi deridono online?","a":"Devi agire immediatamente sulla piattaforma, documentare tutto ciò che ti stanno facendo, proteggerti e cercare supporto da qualcuno."},
+{"n":30,"q":"Come faccio ad agire subito sulla piattaforma?","a":"• Non rispondere alle provocazioni: ignorare gli hater è spesso la tattica migliore, poiché cercano reazioni.\n• Blocca il bullo: utilizza la funzione “blocca” sui social network per impedirgli di contattarti o di vedere i tuoi contenuti.\n• Segnala l'abuso: usa gli strumenti di segnalazione di Facebook, Instagram, TikTok, ecc., per denunciare commenti, messaggi o post offensivi."},
+{"n":31,"q":"Perché i bulli scelgono proprio me?","a":"Spesso prendono di mira chi percepiscono come più vulnerabile o isolato, cioè la persona che pensano non reagirà. La colpa non è mai di chi subisce."},
+{"n":32,"q":"Perché i miei amici non mi difendono quando succede?","a":"Il mancato supporto degli amici durante atti di bullismo è spesso causato da paura di diventare la prossima vittima, pressione sociale per conformarsi al bullo, o indifferenza. Spesso si tratta di codardia, non di mancanza di affetto, poiché i bulli scelgono target isolati e creano un clima di intimidazione che paralizza i presenti."},
+{"n":33,"q":"Cosa spinge una persona a diventare bullo?","a":"Le motivazioni alla base del bullismo sono difficili da individuare e spesso hanno un'origine profonda: da una mancanza di controllo degli impulsi a problemi di gestione della rabbia, oppure sentimenti di gelosia o invidia."},
+{"n":34,"q":"Come si gestisce l'attacco di panico dovuto al bullismo?","a":"Gestire un attacco di panico causato da bullismo richiede un approccio a due livelli: la gestione immediata dei sintomi fisici, quindi il panico, e la gestione a lungo termine della causa, cioè il bullismo, che spesso comporta il supporto psicologico per superare traumi come l'ansia cronica."},
+{"n":35,"q":"È possibile perdonare chi mi ha fatto del male?","a":"Sì, perdonare chi ha fatto del male è possibile, ma è un processo complesso e volontario, non un dovere immediato. Il perdono non significa scusare, dimenticare o riconciliarsi, bensì lasciar andare rabbia e risentimento."},
+{"n":36,"q":"Come agisco quando mi bullizzano?","a":"Innanzitutto bisogna mantenere la calma, essere indifferenti, non abbassarsi al loro livello e allontanarsi."},
+{"n":37,"q":"Come si segnala un commento o un profilo su TikTok o Instagram?","a":"Per i commenti su TikTok, tieni premuto il commento e seleziona “Segnala”. Su Instagram, scorri il commento verso sinistra su iOS o tieni premuto su Android, tocca l'icona del punto esclamativo e seleziona il motivo. Per i profili, invece, vai sul profilo dell'utente, tocca l'icona “Condividi” o i tre puntini in alto a destra, seleziona “Segnala”, quindi scegli il motivo e invia la segnalazione."},
+{"n":38,"q":"Come posso proteggere la mia privacy online per evitare attacchi?","a":"Per proteggere la tua privacy online ed evitare attacchi, utilizza password complesse e uniche, attiva l'autenticazione a due fattori, installa un antivirus affidabile. Evita di cliccare su link sospetti e limita la condivisione di dati personali sui social."},
+{"n":39,"q":"Cosa succede se blocco online il bullo? Può continuare a contattarmi in altro modo?","a":"Bloccare un bullo online è il primo passo fondamentale per la tua sicurezza digitale, interrompendo l'accesso diretto ai tuoi profili. Questo impedisce la ricezione di nuovi messaggi e visualizzazioni, costringendo il bullo a cercare vie alternative, solitamente più complesse o a rischio denuncia."},
+{"n":40,"q":"Posso denunciare alla Polizia Postale delle offese online?","a":"Sì, è possibile denunciare offese online alla Polizia Postale. Puoi sporgere denuncia per diffamazione se l'offesa è pubblica, per minacce o per atti persecutori, cioè cyberstalking, anche contro ignoti. È necessario conservare prove come screenshot, URL del profilo e orari dei messaggi."},
+{"n":41,"q":"Come faccio a convincere i miei genitori che il problema è serio?","a":"Per convincere i genitori che un problema è serio, parla con calma in un momento tranquillo, usa esempi concreti e dimostra maturità. Spiega come la situazione influisce sulla tua vita quotidiana, mantieni un tono calmo e fermo e, se necessario, coinvolgi un adulto di fiducia."},
+{"n":42,"q":"Esistono gruppi di supporto per ragazzi che hanno subito la stessa cosa?","a":"Sì, in Italia esistono numerosi gruppi di supporto, associazioni e centri specializzati che offrono aiuto psicologico e pratico a ragazzi vittime di bullismo e cyberbullismo. Queste realtà propongono percorsi individuali, di gruppo o di auto-mutuo-aiuto per superare il trauma, ricostruire l'autostima e uscire dall'isolamento."},
+{"n":43,"q":"Dopo quanto tempo si smette di soffrire per il bullismo?","a":"Non esiste un tempo standard o una data precisa per smettere di soffrire a causa del bullismo, poiché la guarigione è un processo soggettivo che dipende dall'intensità delle esperienze subite, dal supporto ricevuto e dal percorso terapeutico intrapreso. Sebbene molti effetti tendano a ridursi nel tempo, le cicatrici psicologiche possono persistere per anni, in alcuni casi fino all'età adulta, influenzando l'autostima e le relazioni."},
+{"n":44,"q":"A che età si può essere denunciati per quello che scrivo online?","a":"In Italia si risponde penalmente a partire dai 14 anni. Un ragazzo tra i 14 e i 18 anni che offende, minaccia o diffama qualcuno online può essere denunciato e processato, se è capace di intendere e di volere. Sotto i 14 anni non si è imputabili, ma il giudice minorile può comunque prendere dei provvedimenti. Inoltre, per i ragazzi sopra i 14 anni la vittima può chiedere al Questore un ammonimento. Anche online, quello che scrivi ha delle conseguenze."},
+{"n":45,"q":"Come posso raccogliere le prove online in modo che siano valide legalmente?","a":"Raccogliere prove online in modo che siano valide legalmente in Italia richiede tecniche che garantiscano l'integrità, l'autenticità e la data certa del dato digitale, prevenendone la manipolazione. Un semplice screenshot, infatti, spesso non è sufficiente perché facilmente alterabile. Esistono piattaforme web specializzate che permettono di certificare contenuti web con valore legale, creando un report tecnico che ne attesta la conformità."},
+{"n":46,"q":"La Polizia Postale interviene anche se il bullo usa un profilo anonimo?","a":"Sì, la Polizia Postale interviene anche se il bullo usa un profilo anonimo o un falso nome. L'anonimato in rete non è assoluto: attraverso indagini tecniche, come l'analisi degli indirizzi IP e i log di connessione, gli operatori della Polizia Postale sono in grado di tracciare l'autore delle molestie e risalire al dispositivo fisico utilizzato."},
+{"n":47,"q":"Perché le persone sono più cattive sui social che nella realtà?","a":"Le persone sono più cattive sui social per la combinazione di anonimato, distanza fisica e mancanza di segnali non verbali, che riducono l'empatia e inibiscono il senso di responsabilità. Questo ambiente amplifica frustrazioni, invidia e polarizzazione, portando a comportamenti aggressivi che la vita reale solitamente mitiga."},
+{"n":48,"q":"Cosa faccio se scopro che il mio migliore amico è un cyberbullo?","a":"Devi parlargli in privato, spiegargli l'impatto che ha sul ragazzo che sta deridendo, fargli capire la gravità e chiedergli perché l'ha fatto."},
+{"n":49,"q":"Perché alcuni ragazzi provano piacere nel vedere qualcuno umiliato online?","a":"Spesso nasce da un mix di insicurezza personale e distacco dalla realtà. Dietro uno schermo la vittima smette di essere una persona reale e quindi la utilizzano come bersaglio."},
+{"n":50,"q":"Il cyberbullismo può interferire sul mio rendimento scolastico?","a":"Assolutamente sì. Lo stato di allerta perenne e l'ansia consumano le energie mentali necessarie per studiare, portando a cali di concentrazione, assenze per paura e un calo dei voti."},
+{"n":51,"q":"Quali sono i segnali per capire che devo parlare con qualcuno di esperto?","a":"Quando senti che il peso emotivo è troppo forte da gestire da solo, se perdi interesse nelle tue passioni, se hai difficoltà a dormire o se provi un senso di isolamento che non scompare."},
+{"n":52,"q":"Perché mi prendono in giro se vado dallo psicologo?","a":"Spesso accade perché la salute mentale è ancora un tabù per molti. Chi prende in giro di solito nasconde le proprie insicurezze o una profonda ignoranza su quanto sia maturo chiedere aiuto."},
+{"n":53,"q":"Come posso ricostruire la mia reputazione online dopo che mi hanno deriso?","a":"Ci vuole pazienza. È importante ignorare le provocazioni, segnalare i contenuti offensivi e continuare a mostrarsi per ciò che si è realmente, lasciando che le azioni positive smentiscano col tempo le offese."},
+{"n":54,"q":"Cosa faccio se vengo escluso di proposito da tutti i gruppi?","a":"Essere esclusi di proposito è una forma di bullismo e non è colpa tua. Cerca di coltivare amicizie anche fuori da quei gruppi, per esempio nello sport o in altre attività. Parlane con un adulto di fiducia, come un docente o il referente per il bullismo: può intervenire per cambiare la situazione."},
+{"n":55,"q":"Esiste un modo per difendere qualcuno senza diventare un bersaglio?","a":"Puoi agire “dietro le quinte” segnalando i commenti d'odio alle piattaforme o scrivendo un messaggio privato di supporto alla vittima; a volte far sentire qualcuno meno solo è l'aiuto più grande."},
+{"n":56,"q":"Perché a volte le persone gentili in gruppo diventano bulli?","a":"In gruppo scatta un meccanismo di “contagio emotivo” e deresponsabilizzazione. Si smette di pensare con la propria testa per sentirsi accettati dalla “massa”, perdendo l'empatia individuale."},
+{"n":57,"q":"Come riconosco un account fake?","a":"Guarda la coerenza: spesso hanno nomi casuali, pochissime foto (o foto rubate dal web), zero post personali e interagiscono solo per insultare o creare scompiglio."},
+{"n":58,"q":"Se in passato ho sbagliato io, come posso migliorare oggi?","a":"Riconoscere lo sbaglio è il primo passo. Chiedi scusa senza giustificarti troppo, cerca di riparare al danno fatto e usa quell'esperienza per diventare un esempio positivo per gli altri."},
+{"n":59,"q":"Come posso fare se qualcuno minimizza quello che sto passando?","a":"Ribadisci con fermezza che ciò che provi è reale e doloroso per te. Se quella persona continua a non capire, cerca supporto in chi ha la sensibilità o la competenza professionale per darti ascolto."},
+{"n":60,"q":"Come posso usare la mia esperienza negativa per qualcosa di positivo?","a":"Puoi trasformare il tuo dolore in una risorsa diventando un punto di riferimento per chi soffre, promuovendo l'empatia e aiutando gli altri a non commettere gli stessi errori o a non sentirsi soli."}
+]
+</script>
+
+<script id="engine">
+var Engine=(function(){
+  var STOP=new Set(("il lo la i gli le l un uno una di a ad da in con su per tra fra e ed o od ma se che chi cui non no si come cosa cose cos quale quali quanto quanta quanti quante quando dove perche mi ti ci vi me te lui lei noi voi loro mio mia miei mie tuo tua tuoi tue suo sua suoi sue nostro nostra vostro vostra questo questa questi queste quello quella quelli quelle del dello della dei degli delle al allo alla ai agli alle dal dallo dalla dai dagli dalle nel nello nella nei negli nelle sul sullo sulla sui sugli sulle col coi sono sei siamo siete sia era ho hai ha abbiamo avete hanno essere avere fare faccio fa fai fanno fatto posso puoi puo possiamo possono devo devi deve dobbiamo devono voglio vuoi vuole voglia anche ancora gia molto molti molta poco tutto tutti tutte tutta solo sempre mai qualcuno qualcosa niente nulla ne c d s t m v io tu esiste esistono succede capisco ciao salve buongiorno buonasera ehi hey grazie mille ok okay allora quindi pero oppure dopo prima mentre senza modo qualche altro altra altri altre stesso stessa stessi cioe ecco sto stai sta stanno sapere so sai").split(" "));
+  var SUF=["izzazione","izzazioni","izzando","izzato","izzata","izzati","izzate","izzare","izzano","amento","amenti","imento","imenti","azione","azioni","izza","izzo","mente","zione","zioni","ismo","ismi","ista","isti","iste","ando","endo","ato","ata","ati","ate","ito","ita","iti","ite","uto","uta","uti","ute","are","ere","ire","ivo","iva","ivi","ive","oso","osa","osi","ose","ale","ali","ile","ili","i","e","a","o"];
+  var SYN=[
+    [["prof","docent","insegnant","maestr","professor"],"prof"],
+    [["presid","dirigent"],"presid"],
+    [["genitor","mamm","papa","madr","padr"],"genitor"],
+    [["insult","offes","offend","offens"],"insult"],
+    [["deri","sfott"],"deri"],
+    [["picchi","botte","menar","pugn","schiaff"],"picchi"],
+    [["esclu","isol"],"esclu"],
+    [["instagram","tiktok","facebook","whatsapp","snapchat","social","telegram","youtube","discord","online","internet","web","chat","virtual"],"online"],
+    [["andar","venir","vad"],"andar"],
+    [["profil","account"],"profil"],
+    [["fake","fals","fint"],"fals"],
+    [["polizi","carabinier","questor"],"polizi"],
+    [["paur","terror","spavent"],"paur"],
+    [["trist","depress","soffr","soffer","dolor"],"soffr"],
+    [["foto","immagin","video","selfie"],"foto"],
+    [["minacc","ricatt"],"minacc"],
+    [["vittim","bersagl","target"],"vittim"],
+    [["spettator","testimon"],"testimon"],
+    [["vergogn","imbarazz"],"vergogn"],
+    [["aiut","support","sostegn"],"aiut"],
+    [["puni","sanzion","sospe"],"puni"],
+    [["anonim","nascost"],"anonim"],
+    [["denunc","quere"],"denunc"]
+  ];
+  function norm(s){
+    return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+      .replace(/[’'`]/g," ")
+      .replace(/prend\w* in giro|pres[aoie] in giro/g," deridere ")
+      .replace(/[^a-z0-9]+/g," ").trim();
+  }
+  function stem(w){for(var i=0;i<SUF.length;i++){var x=SUF[i];if(w.length-x.length>=4&&w.slice(-x.length)===x)return w.slice(0,-x.length)}return w}
+  function canon(s){for(var i=0;i<SYN.length;i++){var ps=SYN[i][0];for(var j=0;j<ps.length;j++)if(s.indexOf(ps[j])===0)return SYN[i][1]}return s}
+  function toks(text){
+    var out=[],ws=norm(text).split(" ");
+    for(var k=0;k<ws.length;k++){
+      var w=ws[k];if(!w||w.length<2||STOP.has(w))continue;
+      var parts=(w.indexOf("cyber")===0&&w.length>6)?["cyber",w.slice(5)]:[w];
+      for(var p=0;p<parts.length;p++)out.push("s:"+canon(stem(parts[p])));
+      out.push("w:"+w);
+    }
+    return out;
+  }
+  function lev(a,b){
+    if(Math.abs(a.length-b.length)>2)return 9;
+    var d=[];for(var i=0;i<=a.length;i++){d[i]=[i]}for(var j=0;j<=b.length;j++)d[0][j]=j;
+    for(i=1;i<=a.length;i++)for(j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+    return d[a.length][b.length];
+  }
+  var ALARM=/farmi (del )?male|fare del male a me|farmi fuori|uccidermi|ammazzarmi|suicid|togliermi la vita|farla finita|non voglio piu vivere|voglio morire|vorrei morire|tagliarmi|mi taglio|autolesion|minacc\w* di morte|paura per la mia vita|mi (vuole|vogliono) (uccidere|ammazzare)/;
+  var HELLO=/^(ciao|salve|buongiorno|buonasera|ehi|hey|hola)\b/;
+  function build(items,opts){
+    opts=opts||{};var T=opts.soglia||0.3,AW=opts.pesoRisposte||0.25;
+    var docs=[];items.forEach(function(it){docs.push(toks(it.q));docs.push(toks(it.a))});
+    var df={};docs.forEach(function(d){new Set(d).forEach(function(t){df[t]=(df[t]||0)+1})});
+    var N=docs.length;function idf(t){return Math.log(1+N/(1+(df[t]||0)))}
+    function vec(ts){var v={},n=0,t;ts.forEach(function(t){v[t]=(v[t]||0)+(t.charAt(0)==="w"?0.5:1)});for(t in v){v[t]*=idf(t);n+=v[t]*v[t]}n=Math.sqrt(n)||1;for(t in v)v[t]/=n;return v}
+    var Q=items.map(function(it){return vec(toks(it.q))}),A=items.map(function(it){return vec(toks(it.a))});
+    var vocab=Object.keys(df).filter(function(t){return t.charAt(0)==="s"}).map(function(t){return t.slice(2)});
+    function fix(t){
+      if(t.charAt(0)!=="s"||df[t])return t;var s=t.slice(2);if(s.length<5)return t;
+      var lim=s.length>=8?2:1,best=null,bd=9;
+      vocab.forEach(function(v){var d=lev(s,v);if(d<bd){bd=d;best=v}});
+      return bd<=lim?"s:"+best:t;
+    }
+    function dot(a,b){var s=0;for(var t in a)if(b[t])s+=a[t]*b[t];return s}
+    function rank(text){
+      var v=vec(toks(text).map(fix));
+      return items.map(function(it,i){return {i:i,s:dot(v,Q[i])+AW*dot(v,A[i])}}).sort(function(x,y){return y.s-x.s});
+    }
+    function reply(text){
+      var n=norm(text);
+      if(ALARM.test(n))return {kind:"alarm"};
+      var content=toks(text).filter(function(t){return t.charAt(0)==="s"}).length;
+      if(!content){
+        if(/\bgrazie\b/.test(n))return {kind:"thanks"};
+        if(HELLO.test(n))return {kind:"hello"};
+        return {kind:"none",sugg:[]};
+      }
+      var r=rank(text);
+      if(r[0].s>=T)return {kind:"answer",i:r[0].i,score:r[0].s};
+      return {kind:"none",sugg:r.filter(function(x){return x.s>=0.08}).slice(0,3).map(function(x){return x.i}),score:r[0].s};
+    }
+    return {rank:rank,reply:reply};
+  }
+  return {build:build,norm:norm,toks:toks};
+})();
+</script>
+
+<script>
+{
+  const DATA=JSON.parse(document.getElementById("dati").textContent);
+  const eng=Engine.build(DATA);
+  const MSG={
+    hello:"Ciao! Sono IA-scolto. Puoi farmi domande su bullismo e cyberbullismo: ti rispondo con le risposte preparate dagli studenti. Se non so rispondere, ti dirò a chi rivolgerti.",
+    thanks:"Di niente! Se hai altre domande, scrivimi pure.",
+    alarm:"Quello che stai vivendo è importante e non devi affrontarlo da solo/a. Parlane subito con un adulto di cui ti fidi: un docente, il dirigente scolastico, i tuoi genitori o lo sportello d'ascolto della scuola. Chiedere aiuto è un gesto di coraggio.",
+    none:"Non ho una risposta a questa domanda. Ti consiglio di parlarne con un adulto di cui ti fidi: un docente, il dirigente scolastico, i tuoi genitori o lo sportello d'ascolto della scuola. Sapranno aiutarti meglio di me."
+  };
+  const START=[{who:"bot",kind:"hello"}];
+  const $=id=>document.getElementById(id);
+  const log=$("log"),msg=$("msg");
+  let state={log:START.slice()};
+
+  const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+
+
+  function bubble(m){
+    if(m.who==="me")return el("div","m me",m.text);
+    const b=el("div","m bot"+(m.kind==="alarm"?" alarm":""));
+    if(m.kind==="answer"){
+      const it=DATA[m.i];
+      b.appendChild(document.createTextNode(it.a));
+      b.appendChild(el("span","src","Risposta scritta dagli studenti"));
+    }else{
+      b.appendChild(document.createTextNode(MSG[m.kind]));
+    }
+    return b;
+  }
+
+  function render(){
+    log.replaceChildren(...state.log.map(bubble));
+    log.scrollTop=log.scrollHeight;
+  }
+
+  function save(){window.claude?.hot?.snapshot?.(()=>state)}
+
+  let busy=false;
+  function ask(text){
+    text=String(text).trim();if(!text||busy)return;
+    state.log.push({who:"me",text});
+    const r=eng.reply(text);
+    const m={who:"bot",kind:r.kind};
+    if(r.kind==="answer")m.i=r.i;
+    render();
+    busy=true;
+    const t=el("div","m bot");const d=el("span","dots");d.append(el("i"),el("i"),el("i"));t.appendChild(d);t.setAttribute("aria-label","IA-scolto sta scrivendo");
+    log.appendChild(t);log.scrollTop=log.scrollHeight;
+    const wait=matchMedia("(prefers-reduced-motion: reduce)").matches?0:450;
+    setTimeout(()=>{state.log.push(m);busy=false;render();save()},wait);
+  }
+
+  $("f").addEventListener("submit",e=>{e.preventDefault();const v=msg.value;msg.value="";ask(v);msg.focus()});
+  $("reset").addEventListener("click",()=>{state={log:START.slice()};render();save();msg.focus()});
+
+
+  const start=d=>{if(d&&Array.isArray(d.log)&&d.log.length)state={log:d.log};render()};
+  window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
